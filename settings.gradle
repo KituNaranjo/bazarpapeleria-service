@@ -1,0 +1,7 @@
+plugins {
+    // Permite a Gradle descargar automáticamente el JDK declarado en la toolchain
+    // (Java 21) cuando no está instalado localmente, garantizando builds reproducibles.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'bazarpapeleria-service'

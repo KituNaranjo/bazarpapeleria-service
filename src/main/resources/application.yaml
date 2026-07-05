@@ -1,0 +1,27 @@
+server:
+  servlet:
+    # Prefijo base de la API declarado en el contrato (servers: /api/v1).
+    context-path: /api/v1
+
+spring:
+  application:
+    name: bazarpapeleria-service
+  datasource:
+    url: jdbc:h2:mem:bazarpapeleria;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  # Inicialización declarativa del esquema y los datos precargados (research.md D9).
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+  jpa:
+    hibernate:
+      # El esquema lo provee db/schema.sql; Hibernate no genera DDL.
+      ddl-auto: none
+    open-in-view: false
+  h2:
+    console:
+      enabled: true

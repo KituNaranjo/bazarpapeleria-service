@@ -1,0 +1,315 @@
+openapi: 3.0.3
+info:
+  title: Bazar Papelería API - Cotización de Impresión
+  description: >-
+    Contrato API-First (Principio IV) de la feature "Cotización y confirmación de
+    impresión antes de imprimir". Fuente única de verdad para la generación de la
+    capa de API con openapi-generator. En la implementación, estos paths y schemas
+    se integran en src/main/resources/openapi/bazar-papeleria.yaml.
+  version: 1.0.0
+servers:
+  - url: /api/v1
+    description: Servidor base v1
+tags:
+  - name: tarifas
+    description: Configuración de tarifas por tipo de impresión
+  - name: documentos
+    description: Conteo de páginas sin imprimir
+  - name: cotizaciones
+    description: Cotización, confirmación y cancelación de trabajos de impresión
+paths:
+  /tarifas:
+    get:
+      tags: [tarifas]
+      summary: Listar tarifas vigentes por tipo
+      operationId: listarTarifas
+      responses:
+        '200':
+          description: Tarifas vigentes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tarifa'
+  /tarifas/{tipo}:
+    put:
+      tags: [tarifas]
+      summary: Configurar la tarifa por hoja de un tipo de impresión
+      operationId: configurarTarifa
+      parameters:
+        - name: tipo
+          in: path
+          required: true
+          description: Tipo de impresión
+          schema:
+            $ref: '#/components/schemas/TipoImpresion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TarifaRequest'
+      responses:
+        '200':
+          description: Tarifa configurada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tarifa'
+        '400':
+          description: Valor de tarifa inválido (debe ser mayor que cero)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /documentos/conteo:
+    post:
+      tags: [documentos]
+      summary: Contar las páginas de un documento sin imprimirlo
+      description: >-
+        Cuenta automáticamente las páginas de un archivo PDF o de imagen. No ejecuta
+        impresión. Para ofimática, documentos físicos o formatos no soportados, use la
+        entrada manual de numeroPaginas al crear la cotización.
+      operationId: contarPaginas
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+                  description: Documento digital (PDF o imagen)
+      responses:
+        '200':
+          description: Conteo de páginas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConteoPaginas'
+        '422':
+          description: Formato no soportado para conteo automático (use entrada manual)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /cotizaciones:
+    post:
+      tags: [cotizaciones]
+      summary: Crear una cotización mostrando el precio antes de imprimir
+      description: >-
+        Calcula el precio total (numeroPaginas x tarifa vigente del tipo) y devuelve la
+        cotización en estado COTIZADA. NO ejecuta impresión ni consume insumo. Acepta
+        conteo manual (numeroPaginas directo) o el resultado de /documentos/conteo.
+      operationId: crearCotizacion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CotizacionRequest'
+      responses:
+        '201':
+          description: Cotización creada (precio calculado, sin imprimir)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cotizacion'
+        '400':
+          description: Datos inválidos (numeroPaginas debe ser entero mayor que cero)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: No hay tarifa vigente configurada para el tipo solicitado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /cotizaciones/{id}:
+    get:
+      tags: [cotizaciones]
+      summary: Consultar una cotización por identificador
+      operationId: obtenerCotizacion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Cotización encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cotizacion'
+        '404':
+          description: Cotización no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /cotizaciones/{id}/confirmacion:
+    post:
+      tags: [cotizaciones]
+      summary: Confirmar la cotización y ejecutar la impresión
+      description: >-
+        Transición COTIZADA -> CONFIRMADA. Ejecuta la impresión exactamente una vez con
+        el precio congelado de la cotización. Solo válido desde estado COTIZADA.
+      operationId: confirmarCotizacion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Cotización confirmada e impresión ejecutada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cotizacion'
+        '404':
+          description: Cotización no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: La cotización no está en estado COTIZADA (ya confirmada o cancelada)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /cotizaciones/{id}/cancelacion:
+    post:
+      tags: [cotizaciones]
+      summary: Cancelar la cotización sin imprimir
+      description: >-
+        Transición COTIZADA -> CANCELADA. No ejecuta impresión ni consume insumo. Solo
+        válido desde estado COTIZADA.
+      operationId: cancelarCotizacion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Cotización cancelada (sin impresión)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cotizacion'
+        '404':
+          description: Cotización no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: La cotización no está en estado COTIZADA (ya confirmada o cancelada)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    TipoImpresion:
+      type: string
+      description: Tipo de impresión que determina la tarifa aplicable
+      enum: [BLANCO_NEGRO, COLOR]
+    EstadoCotizacion:
+      type: string
+      enum: [COTIZADA, CONFIRMADA, CANCELADA]
+    OrigenConteo:
+      type: string
+      enum: [AUTOMATICO, MANUAL]
+    TarifaRequest:
+      type: object
+      required: [valorPorHoja]
+      properties:
+        valorPorHoja:
+          type: number
+          format: double
+          exclusiveMinimum: true
+          minimum: 0
+          description: Precio por hoja (debe ser mayor que cero)
+    Tarifa:
+      type: object
+      required: [tipo, valorPorHoja]
+      properties:
+        tipo:
+          $ref: '#/components/schemas/TipoImpresion'
+        valorPorHoja:
+          type: number
+          format: double
+          description: Precio por hoja vigente
+    ConteoPaginas:
+      type: object
+      required: [numeroPaginas, origenConteo]
+      properties:
+        numeroPaginas:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Número de páginas detectado
+        origenConteo:
+          $ref: '#/components/schemas/OrigenConteo'
+    CotizacionRequest:
+      type: object
+      required: [numeroPaginas, tipoImpresion]
+      properties:
+        numeroPaginas:
+          type: integer
+          format: int32
+          exclusiveMinimum: true
+          minimum: 0
+          description: Número de páginas (entero mayor que cero; manual o del conteo)
+        tipoImpresion:
+          $ref: '#/components/schemas/TipoImpresion'
+        origenConteo:
+          $ref: '#/components/schemas/OrigenConteo'
+    Cotizacion:
+      type: object
+      required: [id, numeroPaginas, tipoImpresion, valorPorHojaAplicado, total, estado]
+      properties:
+        id:
+          type: integer
+          format: int64
+        numeroPaginas:
+          type: integer
+          format: int32
+        tipoImpresion:
+          $ref: '#/components/schemas/TipoImpresion'
+        valorPorHojaAplicado:
+          type: number
+          format: double
+          description: Tarifa por hoja congelada al momento de cotizar
+        total:
+          type: number
+          format: double
+          description: Precio total del trabajo (numeroPaginas x valorPorHojaAplicado)
+        estado:
+          $ref: '#/components/schemas/EstadoCotizacion'
+        origenConteo:
+          $ref: '#/components/schemas/OrigenConteo'
+    Error:
+      type: object
+      required: [codigo, mensaje]
+      properties:
+        codigo:
+          type: string
+        mensaje:
+          type: string

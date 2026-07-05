@@ -1,0 +1,149 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+    id 'org.springframework.boot' version '4.1.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.openapi.generator' version '7.12.0'
+}
+
+group = 'org.ups'
+version = '0.0.1-SNAPSHOT'
+description = 'bazarpapeleria-service'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-h2console'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    // Dependencias requeridas por el código generado desde el contrato OpenAPI (Principio IV)
+    implementation 'jakarta.validation:jakarta.validation-api'
+    implementation 'jakarta.annotation:jakarta.annotation-api'
+    // Conteo de páginas de PDF sin imprimir (feature 001-cotizacion-impresion, research.md D3)
+    implementation 'org.apache.pdfbox:pdfbox:3.0.3'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'com.h2database:h2'
+    annotationProcessor 'org.projectlombok:lombok'
+    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+}
+
+// ---------------------------------------------------------------------------
+// API First: generación de la capa de API a partir del contrato OpenAPI
+// (Constitución - Principio IV). El contrato es la fuente única de verdad.
+// ---------------------------------------------------------------------------
+def openApiOutputDir = layout.buildDirectory.dir('generated').get().asFile.path
+
+openApiGenerate {
+    generatorName = 'spring'
+    inputSpec = "$projectDir/src/main/resources/openapi/bazar-papeleria.yaml"
+    outputDir = openApiOutputDir
+    apiPackage = 'org.ups.bazarpapeleriaservice.api'
+    modelPackage = 'org.ups.bazarpapeleriaservice.model'
+    invokerPackage = 'org.ups.bazarpapeleriaservice'
+    configOptions = [
+        useSpringBoot3      : 'true',
+        interfaceOnly       : 'true',
+        useTags             : 'true',
+        useBeanValidation   : 'true',
+        performBeanValidation: 'false',
+        openApiNullable     : 'false',
+        annotationLibrary   : 'none',
+        documentationProvider: 'none',
+        skipDefaultInterface: 'false'
+    ]
+}
+
+// Los fuentes generados forman parte del código de compilación principal.
+sourceSets {
+    main {
+        java {
+            srcDir "${openApiOutputDir}/src/main/java"
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('openApiGenerate')
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+// ---------------------------------------------------------------------------
+// JaCoCo: cobertura verificable (Constitución - Principio V).
+//   - Cobertura por CLASE  > 80%  (estrictamente mayor)
+//   - Cobertura GLOBAL     >= 80%
+// El build falla si no se cumplen los umbrales.
+// ---------------------------------------------------------------------------
+jacoco {
+    toolVersion = '0.8.12'
+}
+
+// Elementos excluidos de la medición: mínimos y justificados.
+//   - Clase de arranque de Spring Boot (sin lógica de negocio).
+//   - Código generado desde el contrato OpenAPI (api/model).
+def jacocoExclusions = [
+    'org/ups/bazarpapeleriaservice/BazarpapeleriaServiceApplication.class',
+    'org/ups/bazarpapeleriaservice/api/**',
+    'org/ups/bazarpapeleriaservice/model/**'
+]
+
+// Árbol de clases compiladas con las exclusiones aplicadas; se reutiliza en el
+// reporte y en la verificación para que ambos midan exactamente lo mismo.
+def mainClassesDir = layout.buildDirectory.dir('classes/java/main').get().asFile
+def filteredMainClasses = fileTree(mainClassesDir) { exclude jacocoExclusions }
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+    classDirectories.setFrom(filteredMainClasses)
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+    violationRules {
+        // Regla global: cobertura de línea del bundle >= 80%.
+        rule {
+            element = 'BUNDLE'
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.80
+            }
+        }
+        // Regla por clase: cobertura de línea > 80% (se usa 0.8001 porque el
+        // umbral de JaCoCo es inclusivo y el requisito es estrictamente mayor).
+        rule {
+            element = 'CLASS'
+            excludes = jacocoExclusions.collect { it.replace('/', '.').replace('.class', '').replace('**', '*') }
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.8001
+            }
+        }
+    }
+    classDirectories.setFrom(filteredMainClasses)
+}
+
+// La verificación de cobertura es parte del ciclo de 'check' (puerta de calidad).
+tasks.named('check') {
+    dependsOn tasks.named('jacocoTestCoverageVerification')
+}

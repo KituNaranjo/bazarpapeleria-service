@@ -1,0 +1,36 @@
+{
+  "tests": { "total": 56, "passed": 56, "failed": 0 },
+  "coverage": { "percentage": 98.63, "threshold": 80.0 },
+  "security": { "critical_count": 0, "secrets_count": 0 },
+  "criteria": {
+    "total_fr": 15,
+    "fr_covered": 15,
+    "uncovered_fr": []
+  },
+  "notes": {
+    "fuentes": {
+      "tests": "build/test-results/test/*.xml (15 archivos): tests=56 failures=0 errors=0 skipped=0",
+      "coverage": "build/reports/jacoco/test/jacocoTestReport.xml counter LINE: covered=288 missed=4 => 98.63%",
+      "coverage_threshold": ".specify/memory/constitution.md Principio V: global >= 80%",
+      "security_scan": "semgrep (uvx semgrep) scan src/main/java: 165 reglas, 45 archivos, 0 findings (0 blocking)",
+      "secrets_grep": "grep (password|secret|api_key|token|private_key|AKIA) en src: unico match application.yaml:13 password:\"\" (H2 vacio, falso positivo)"
+    },
+    "fr_mapeo": {
+      "FR-001": "ContadorPaginasAdapterTest (pdf/imagen/no-soportado), ContarPaginasServiceTest, ConteoPaginasE2ETest (pdf sin imprimir, imagen=1, no-soportado=422)",
+      "FR-002": "CrearCotizacionServiceTest (OrigenConteo.MANUAL), CotizacionFlujoE2ETest.dadoConteoManual",
+      "FR-003": "ConfigurarTarifaServiceTest, TarifaFlujoE2ETest",
+      "FR-004": "CrearCotizacionServiceTest.dadaTarifaVigente (total=paginas*tarifa), CotizacionTest",
+      "FR-005": "CotizacionFlujoE2ETest.dadoConteoManual...MuestraElTotalSinImprimir",
+      "FR-006": "ConfirmarCotizacionServiceTest (imprimir solo en confirmar, never() en demas caminos); CrearCotizacionService sin puerto impresora",
+      "FR-007": "CotizacionFlujoE2ETest confirmacion/cancelacion endpoints",
+      "FR-008": "CancelarCotizacionServiceTest, CotizacionFlujoE2ETest.dadaCotizacion_cuandoSeCancela_entoncesNoImprimeYConfirmarFalla",
+      "FR-009": "ConfirmarCotizacionServiceTest.dadaCotizada...ImprimeUnaVezYQuedaConfirmada verify(impresora, times(1))",
+      "FR-010": "TarifaFlujoE2ETest.dadaTarifaActualizada...usaElNuevoValorDeInmediato",
+      "FR-011": "TarifaFlujoE2ETest.dadaCotizacionPrevia_cuandoCambiaLaTarifa_entoncesNoEsRetroactiva",
+      "FR-012": "CotizacionTest.dadaUnaHojaColor...MayorQueCero, CotizacionFlujoE2ETest.dadaUnaHojaColor...ReflejaCostoReal",
+      "FR-013": "CrearCotizacionServiceTest.dadaSinTarifa...FallaConTarifaNoConfigurada",
+      "FR-014": "CrearCotizacionServiceTest.dadoNumeroPaginasNoPositivo, CotizacionFlujoE2ETest.dadoNumeroPaginasCero...BadRequest",
+      "FR-015": "CotizacionFlujoE2ETest confirmacion (aceptar) y cancelacion (desistir) como punto de decision previo a imprimir"
+    }
+  }
+}

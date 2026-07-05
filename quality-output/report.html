@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporte de Calidad — bazarpapeleria-service</title>
+<style>
+  :root {
+    --bg: #f4f6f8; --card: #ffffff; --ink: #1a2027; --muted: #5b6772;
+    --line: #e3e8ee; --green: #16a34a; --green-bg: #e7f6ec;
+    --red: #dc2626; --red-bg: #fdeaea; --amber: #d97706;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1419; --card: #1a2029; --ink: #e6edf3; --muted: #9aa7b4;
+      --line: #2a323d; --green: #3fb950; --green-bg: #16301c;
+      --red: #f85149; --red-bg: #3a1a1a; --amber: #e3a008;
+      --shadow: 0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f6f8; --card: #ffffff; --ink: #1a2027; --muted: #5b6772;
+    --line: #e3e8ee; --green: #16a34a; --green-bg: #e7f6ec;
+    --red: #dc2626; --red-bg: #fdeaea; --amber: #d97706;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1419; --card: #1a2029; --ink: #e6edf3; --muted: #9aa7b4;
+    --line: #2a323d; --green: #3fb950; --green-bg: #16301c;
+    --red: #f85149; --red-bg: #3a1a1a; --amber: #e3a008;
+    --shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5; padding: 24px;
+  }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  header {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 24px 28px; box-shadow: var(--shadow); margin-bottom: 22px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  header h1 { font-size: 1.25rem; margin: 0 0 4px; }
+  header .meta { color: var(--muted); font-size: .85rem; word-break: break-all; }
+  .verdict {
+    font-size: 1.35rem; font-weight: 800; letter-spacing: .5px;
+    padding: 12px 26px; border-radius: 999px; white-space: nowrap;
+  }
+  .verdict.pass { background: var(--green-bg); color: var(--green); border: 2px solid var(--green); }
+  .verdict.fail { background: var(--red-bg); color: var(--red); border: 2px solid var(--red); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 22px; box-shadow: var(--shadow);
+  }
+  .card .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .card h2 { font-size: 1.02rem; margin: 0; }
+  .badge { font-size: .72rem; font-weight: 800; letter-spacing: .6px; padding: 4px 11px; border-radius: 999px; }
+  .badge.pass { background: var(--green-bg); color: var(--green); }
+  .badge.fail { background: var(--red-bg); color: var(--red); }
+  .rows { display: grid; gap: 8px; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; font-size: .9rem; border-top: 1px solid var(--line); padding-top: 8px; }
+  .row:first-child { border-top: none; padding-top: 0; }
+  .row .k { color: var(--muted); }
+  .row .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .v.ok { color: var(--green); } .v.bad { color: var(--red); }
+  section.trace {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 22px 24px; box-shadow: var(--shadow);
+  }
+  section.trace h2 { font-size: 1.05rem; margin: 0 0 4px; }
+  section.trace .sub { color: var(--muted); font-size: .85rem; margin-bottom: 16px; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .4px; }
+  td.fr { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.st { white-space: nowrap; }
+  .pill { font-size: .74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+  .pill.ok { background: var(--green-bg); color: var(--green); }
+  .pill.no { background: var(--red-bg); color: var(--red); }
+  td.src { color: var(--muted); font-size: .82rem; }
+  footer { color: var(--muted); font-size: .8rem; margin-top: 22px; text-align: center; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Reporte de Calidad · bazarpapeleria-service</h1>
+      <div class="meta">Feature 001-cotizacion-impresion · Generado 2026-07-05</div>
+      <div class="meta">Unidad3\bazarpapeleria-service</div>
+    </div>
+    <div class="verdict pass">✓ APROBADO</div>
+  </header>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="top"><h2>1 · Pruebas</h2><span class="badge pass">PASS</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">Pruebas pasan</span><span class="v ok">56 / 56</span></div>
+        <div class="row"><span class="k">Fallidas</span><span class="v ok">0</span></div>
+        <div class="row"><span class="k">Cobertura (línea)</span><span class="v ok">98.63%</span></div>
+        <div class="row"><span class="k">Umbral</span><span class="v">80.00%</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top"><h2>2 · Seguridad</h2><span class="badge pass">PASS</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">Vulnerab. críticas</span><span class="v ok">0</span></div>
+        <div class="row"><span class="k">Secretos</span><span class="v ok">0</span></div>
+        <div class="row"><span class="k">Semgrep</span><span class="v">165 reglas · 45 arch.</span></div>
+        <div class="row"><span class="k">Findings</span><span class="v ok">0 (0 blocking)</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="top"><h2>3 · Criterios</h2><span class="badge pass">PASS</span></div>
+      <div class="rows">
+        <div class="row"><span class="k">FR cubiertos</span><span class="v ok">15 / 15</span></div>
+        <div class="row"><span class="k">Sin cobertura</span><span class="v ok">0</span></div>
+        <div class="row"><span class="k">Cobertura FR</span><span class="v ok">100%</span></div>
+        <div class="row"><span class="k">Fuente</span><span class="v">spec.md</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <section class="trace">
+    <h2>Trazabilidad FR → estado</h2>
+    <div class="sub">Cada Functional Requirement del spec.md y la prueba que lo demuestra.</div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>FR</th><th>Estado</th><th>Prueba que lo cubre</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="fr">FR-001</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">ContadorPaginasAdapterTest, ContarPaginasServiceTest, ConteoPaginasE2ETest (pdf sin imprimir, imagen=1, no-soportado=422)</td></tr>
+          <tr><td class="fr">FR-002</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CrearCotizacionServiceTest (OrigenConteo.MANUAL), CotizacionFlujoE2ETest.dadoConteoManual</td></tr>
+          <tr><td class="fr">FR-003</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">ConfigurarTarifaServiceTest, TarifaFlujoE2ETest</td></tr>
+          <tr><td class="fr">FR-004</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CrearCotizacionServiceTest.dadaTarifaVigente (total = páginas × tarifa), CotizacionTest</td></tr>
+          <tr><td class="fr">FR-005</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CotizacionFlujoE2ETest.dadoConteoManual…MuestraElTotalSinImprimir</td></tr>
+          <tr><td class="fr">FR-006</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">ConfirmarCotizacionServiceTest (imprimir solo al confirmar, never() en los demás caminos); CrearCotizacionService sin puerto impresora</td></tr>
+          <tr><td class="fr">FR-007</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CotizacionFlujoE2ETest endpoints confirmación/cancelación</td></tr>
+          <tr><td class="fr">FR-008</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CancelarCotizacionServiceTest, CotizacionFlujoE2ETest.dadaCotizacion_cuandoSeCancela_entoncesNoImprimeYConfirmarFalla</td></tr>
+          <tr><td class="fr">FR-009</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">ConfirmarCotizacionServiceTest.dadaCotizada…ImprimeUnaVezYQuedaConfirmada · verify(impresora, times(1))</td></tr>
+          <tr><td class="fr">FR-010</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">TarifaFlujoE2ETest.dadaTarifaActualizada…usaElNuevoValorDeInmediato</td></tr>
+          <tr><td class="fr">FR-011</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">TarifaFlujoE2ETest.dadaCotizacionPrevia_cuandoCambiaLaTarifa_entoncesNoEsRetroactiva</td></tr>
+          <tr><td class="fr">FR-012</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CotizacionTest.dadaUnaHojaColor…MayorQueCero, CotizacionFlujoE2ETest.dadaUnaHojaColor…ReflejaCostoReal</td></tr>
+          <tr><td class="fr">FR-013</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CrearCotizacionServiceTest.dadaSinTarifa…FallaConTarifaNoConfigurada</td></tr>
+          <tr><td class="fr">FR-014</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CrearCotizacionServiceTest.dadoNumeroPaginasNoPositivo, CotizacionFlujoE2ETest.dadoNumeroPaginasCero…BadRequest</td></tr>
+          <tr><td class="fr">FR-015</td><td class="st"><span class="pill ok">✓ CUBIERTO</span></td><td class="src">CotizacionFlujoE2ETest confirmación (aceptar) y cancelación (desistir) como punto de decisión previo a imprimir</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Veredicto emitido por <strong>quality-gate.py</strong>; este reporte solo lo presenta.<br>
+    El gate manda, no el modelo. · Fuente: quality-output/verification.json
+  </footer>
+
+</div>
+</body>
+</html>
