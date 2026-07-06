@@ -35,3 +35,6 @@ out/
 
 ### VS Code ###
 .vscode/
+
+err.log
+err2.log

@@ -19,8 +19,8 @@ class ConsultarTarifasServiceTest {
     void dadasTarifasVigentes_cuandoSeListan_entoncesSeDevuelven() {
         TarifaRepositoryPort tarifaRepository = mock(TarifaRepositoryPort.class);
         when(tarifaRepository.listar()).thenReturn(List.of(
-                new Tarifa(TipoImpresion.BLANCO_NEGRO, new BigDecimal("100")),
-                new Tarifa(TipoImpresion.COLOR, new BigDecimal("500"))));
+                new Tarifa(TipoImpresion.BLANCO_NEGRO, new BigDecimal("0.10")),
+                new Tarifa(TipoImpresion.COLOR, new BigDecimal("0.25"))));
         ConsultarTarifasService service = new ConsultarTarifasService(tarifaRepository);
 
         List<Tarifa> tarifas = service.listar();

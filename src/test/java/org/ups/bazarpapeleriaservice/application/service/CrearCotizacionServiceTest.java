@@ -43,11 +43,11 @@ class CrearCotizacionServiceTest {
     @Test
     void dadaTarifaVigente_cuandoSeCrea_entoncesTotalEsPaginasPorTarifaYEstadoCotizada() {
         when(tarifaRepository.buscarPorTipo(TipoImpresion.BLANCO_NEGRO))
-                .thenReturn(Optional.of(new Tarifa(TipoImpresion.BLANCO_NEGRO, new BigDecimal("100.00"))));
+                .thenReturn(Optional.of(new Tarifa(TipoImpresion.BLANCO_NEGRO, new BigDecimal("0.10"))));
 
         Cotizacion cotizacion = service.crear(10, TipoImpresion.BLANCO_NEGRO, OrigenConteo.MANUAL);
 
-        assertThat(cotizacion.getTotal()).isEqualByComparingTo("1000.00");
+        assertThat(cotizacion.getTotal()).isEqualByComparingTo("1.00");
         assertThat(cotizacion.getEstado()).isEqualTo(EstadoCotizacion.COTIZADA);
         verify(cotizacionRepository).guardar(any(Cotizacion.class));
     }

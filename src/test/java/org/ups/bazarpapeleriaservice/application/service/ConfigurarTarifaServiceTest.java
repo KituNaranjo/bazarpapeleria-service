@@ -33,9 +33,9 @@ class ConfigurarTarifaServiceTest {
 
     @Test
     void dadoValorPositivo_cuandoSeConfigura_entoncesSeGuarda() {
-        Tarifa tarifa = service.configurar(TipoImpresion.COLOR, new BigDecimal("700"));
+        Tarifa tarifa = service.configurar(TipoImpresion.COLOR, new BigDecimal("0.30"));
 
-        assertThat(tarifa.getValorPorHoja()).isEqualByComparingTo("700");
+        assertThat(tarifa.getValorPorHoja()).isEqualByComparingTo("0.30");
         verify(tarifaRepository).guardar(any(Tarifa.class));
     }
 

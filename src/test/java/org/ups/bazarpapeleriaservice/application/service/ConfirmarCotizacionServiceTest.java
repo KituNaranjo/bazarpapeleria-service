@@ -41,8 +41,8 @@ class ConfirmarCotizacionServiceTest {
     }
 
     private Cotizacion cotizada() {
-        return new Cotizacion(1L, 3, TipoImpresion.COLOR, new BigDecimal("500.00"),
-                new BigDecimal("1500.00"), EstadoCotizacion.COTIZADA, OrigenConteo.MANUAL, Instant.now());
+        return new Cotizacion(1L, 3, TipoImpresion.COLOR, new BigDecimal("0.25"),
+                new BigDecimal("0.75"), EstadoCotizacion.COTIZADA, OrigenConteo.MANUAL, Instant.now());
     }
 
     @Test

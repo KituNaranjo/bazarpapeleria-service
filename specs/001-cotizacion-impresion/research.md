@@ -59,8 +59,8 @@ alineación con el proyecto, no por elección abierta.
 ## D4 — Modelo de precio y dinero
 
 - **Decisión**: `total = numeroPaginas × valorPorHoja`, con `valorPorHoja` y `total`
-  representados con `BigDecimal` (moneda COP, sin decimales de fracción de centavo
-  relevantes). El precio depende **solo** de páginas y tipo (Assumptions de la spec).
+  representados con `BigDecimal` (moneda USD, con precisión de centavos: p. ej.
+  0.10 y 0.25 por hoja). El precio depende **solo** de páginas y tipo (Assumptions de la spec).
 - **Rationale**: `BigDecimal` evita errores de coma flotante en dinero. El modelo
   simple respeta el alcance (sin tamaño de papel, dúplex ni descuentos).
 - **Alternativas**: `double` — rechazado por imprecisión monetaria.

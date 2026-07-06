@@ -24,10 +24,10 @@ class DbSeedIT {
         assertThat(tarifaRepository.findById(TipoImpresion.BLANCO_NEGRO))
                 .isPresent()
                 .get()
-                .satisfies(t -> assertThat(t.getValorPorHoja()).isEqualByComparingTo("100.00"));
+                .satisfies(t -> assertThat(t.getValorPorHoja()).isEqualByComparingTo("0.10"));
         assertThat(tarifaRepository.findById(TipoImpresion.COLOR))
                 .isPresent()
                 .get()
-                .satisfies(t -> assertThat(t.getValorPorHoja()).isEqualByComparingTo("500.00"));
+                .satisfies(t -> assertThat(t.getValorPorHoja()).isEqualByComparingTo("0.25"));
     }
 }

@@ -26,7 +26,7 @@ cliente no paga. Especificación completa en
 ### Datos precargados
 
 Al arrancar, `src/main/resources/db/schema.sql` crea el esquema y `db/data.sql` precarga
-las tarifas por defecto: **`BLANCO_NEGRO = 100`** y **`COLOR = 500`** (COP por hoja). Se
+las tarifas por defecto: **`BLANCO_NEGRO = 0.10`** y **`COLOR = 0.25`** (USD por hoja). Se
 pueden cambiar con `PUT /tarifas/{tipo}`; los cambios no afectan cotizaciones ya creadas.
 
 ### Arquitectura (capas)
@@ -61,7 +61,7 @@ interfaces generadas.
 curl -X POST http://localhost:8080/api/v1/cotizaciones \
   -H 'Content-Type: application/json' \
   -d '{"numeroPaginas":1,"tipoImpresion":"COLOR","origenConteo":"MANUAL"}'
-# -> 201 { "id":1, "total":500.0, "estado":"COTIZADA", ... }
+# -> 201 { "id":1, "total":0.25, "estado":"COTIZADA", ... }
 
 # Confirmar (imprime) o cancelar (no imprime):
 curl -X POST http://localhost:8080/api/v1/cotizaciones/1/confirmacion

@@ -32,8 +32,8 @@ class ObtenerCotizacionServiceTest {
 
     @Test
     void dadaExistente_cuandoSeObtiene_entoncesLaDevuelve() {
-        Cotizacion cotizacion = new Cotizacion(3L, 2, TipoImpresion.COLOR, new BigDecimal("500"),
-                new BigDecimal("1000"), EstadoCotizacion.COTIZADA, OrigenConteo.MANUAL, Instant.now());
+        Cotizacion cotizacion = new Cotizacion(3L, 2, TipoImpresion.COLOR, new BigDecimal("0.25"),
+                new BigDecimal("0.50"), EstadoCotizacion.COTIZADA, OrigenConteo.MANUAL, Instant.now());
         when(cotizacionRepository.buscarPorId(3L)).thenReturn(Optional.of(cotizacion));
 
         assertThat(service.obtener(3L).getId()).isEqualTo(3L);

@@ -32,4 +32,4 @@
 ## Notes
 
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
-- Todas las decisiones ambiguas se resolvieron con defaults razonables documentados en la sección *Assumptions* (moneda COP, modelo de precio por páginas × tipo, dos tipos de impresión, alcance excluido del backlog). No se dejaron marcadores [NEEDS CLARIFICATION].
+- Todas las decisiones ambiguas se resolvieron con defaults razonables documentados en la sección *Assumptions* (moneda USD, modelo de precio por páginas × tipo, dos tipos de impresión, alcance excluido del backlog). No se dejaron marcadores [NEEDS CLARIFICATION].

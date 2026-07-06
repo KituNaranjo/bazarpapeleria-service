@@ -52,7 +52,7 @@ curl -X POST http://localhost:8080/api/v1/cotizaciones \
   -d '{"numeroPaginas": 10, "tipoImpresion": "BLANCO_NEGRO", "origenConteo": "MANUAL"}'
 ```
 
-**Esperado**: `201 Created`, `estado: "COTIZADA"`, `total: 1000` (10 × 100). No se ha
+**Esperado**: `201 Created`, `estado: "COTIZADA"`, `total: 1.00` (10 × 0.10). No se ha
 impreso ni consumido insumo. `numeroPaginas: 0` devuelve `400`.
 
 ### 3. Trabajo pequeño costoso: 1 hoja a color (US1 / FR-012, SC-007)
@@ -63,7 +63,7 @@ curl -X POST http://localhost:8080/api/v1/cotizaciones \
   -d '{"numeroPaginas": 1, "tipoImpresion": "COLOR", "origenConteo": "MANUAL"}'
 ```
 
-**Esperado**: `total: 500` (> 0). El costo real se refleja; no se redondea a cero.
+**Esperado**: `total: 0.25` (> 0). El costo real se refleja; no se redondea a cero.
 
 ### 4. Confirmar → imprime (US1 / FR-007, FR-009)
 

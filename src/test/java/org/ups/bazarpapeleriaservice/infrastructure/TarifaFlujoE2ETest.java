@@ -49,32 +49,32 @@ class TarifaFlujoE2ETest {
     @Test
     void dadaTarifaActualizada_cuandoSeCotiza_entoncesUsaElNuevoValorDeInmediato() throws Exception {
         mockMvc.perform(put("/tarifas/COLOR")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"valorPorHoja\":700}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"valorPorHoja\":0.50}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.valorPorHoja").value(700.0));
+                .andExpect(jsonPath("$.valorPorHoja").value(0.50));
 
         mockMvc.perform(post("/cotizaciones")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"numeroPaginas\":1,\"tipoImpresion\":\"COLOR\",\"origenConteo\":\"MANUAL\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.total").value(700.0));
+                .andExpect(jsonPath("$.total").value(0.50));
     }
 
     @Test
     void dadaCotizacionPrevia_cuandoCambiaLaTarifa_entoncesNoEsRetroactiva() throws Exception {
         mockMvc.perform(put("/tarifas/COLOR")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"valorPorHoja\":800}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"valorPorHoja\":0.75}"))
                 .andExpect(status().isOk());
         long id = crearCotizacionColor();
 
         mockMvc.perform(put("/tarifas/COLOR")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"valorPorHoja\":900}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"valorPorHoja\":1.00}"))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/cotizaciones/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(800.0))
-                .andExpect(jsonPath("$.valorPorHojaAplicado").value(800.0));
+                .andExpect(jsonPath("$.total").value(0.75))
+                .andExpect(jsonPath("$.valorPorHojaAplicado").value(0.75));
     }
 
     @Test
@@ -88,7 +88,7 @@ class TarifaFlujoE2ETest {
     @Test
     void dadoTipoDeImpresionInvalido_cuandoSeConfiguraTarifa_entoncesRespondeBadRequest() throws Exception {
         mockMvc.perform(put("/tarifas/INEXISTENTE")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"valorPorHoja\":100}"))
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"valorPorHoja\":0.10}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("SOLICITUD_INVALIDA"));
     }

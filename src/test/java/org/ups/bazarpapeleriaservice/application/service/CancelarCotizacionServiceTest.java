@@ -35,8 +35,8 @@ class CancelarCotizacionServiceTest {
     }
 
     private Cotizacion cotizada() {
-        return new Cotizacion(2L, 5, TipoImpresion.COLOR, new BigDecimal("500.00"),
-                new BigDecimal("2500.00"), EstadoCotizacion.COTIZADA, OrigenConteo.MANUAL, Instant.now());
+        return new Cotizacion(2L, 5, TipoImpresion.COLOR, new BigDecimal("0.25"),
+                new BigDecimal("1.25"), EstadoCotizacion.COTIZADA, OrigenConteo.MANUAL, Instant.now());
     }
 
     @Test

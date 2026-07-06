@@ -111,7 +111,7 @@ Para documentos digitales PDF o de imagen (recibidos por USB, celular o archivo)
 
 ## Assumptions
 
-- **Moneda**: Los precios se expresan en la moneda local de la papelería (pesos colombianos, COP). El formato de moneda concreto es un detalle de presentación fuera del alcance del cálculo.
+- **Moneda**: Los precios se expresan en la moneda oficial de Ecuador (dólares estadounidenses, USD), con precisión de centavos. El formato de moneda concreto es un detalle de presentación fuera del alcance del cálculo.
 - **Modelo de precio**: El precio depende únicamente del número de páginas y del tipo de impresión (blanco/negro o color). Otros factores como tamaño de papel (carta/oficio), impresión a doble cara (dúplex), acabados o descuentos por volumen NO forman parte de esta feature.
 - **Tipos de impresión**: Existen exactamente dos tipos en el alcance: blanco/negro y color.
 - **Conteo de imágenes**: Un archivo de imagen se cuenta como el número de páginas que representa al imprimirse (por defecto, una imagen equivale a una página) salvo que la entrada manual indique lo contrario.

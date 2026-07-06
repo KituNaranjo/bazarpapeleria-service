@@ -46,7 +46,7 @@ class CotizacionFlujoE2ETest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"numeroPaginas\":10,\"tipoImpresion\":\"BLANCO_NEGRO\",\"origenConteo\":\"MANUAL\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.total").value(1000.0))
+                .andExpect(jsonPath("$.total").value(1.0))
                 .andExpect(jsonPath("$.estado").value("COTIZADA"));
     }
 
@@ -56,7 +56,7 @@ class CotizacionFlujoE2ETest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"numeroPaginas\":1,\"tipoImpresion\":\"COLOR\",\"origenConteo\":\"MANUAL\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.total").value(500.0));
+                .andExpect(jsonPath("$.total").value(0.25));
     }
 
     @Test
@@ -106,6 +106,6 @@ class CotizacionFlujoE2ETest {
         mockMvc.perform(get("/cotizaciones/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value((int) id))
-                .andExpect(jsonPath("$.total").value(1000.0));
+                .andExpect(jsonPath("$.total").value(0.5));
     }
 }

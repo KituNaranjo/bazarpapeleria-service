@@ -16,10 +16,10 @@ class TarifaTest {
 
     @Test
     void dadoValorPositivo_cuandoSeCreaTarifa_entoncesSeConstruye() {
-        Tarifa tarifa = new Tarifa(TipoImpresion.COLOR, new BigDecimal("500.00"));
+        Tarifa tarifa = new Tarifa(TipoImpresion.COLOR, new BigDecimal("0.25"));
 
         assertThat(tarifa.getTipo()).isEqualTo(TipoImpresion.COLOR);
-        assertThat(tarifa.getValorPorHoja()).isEqualByComparingTo("500.00");
+        assertThat(tarifa.getValorPorHoja()).isEqualByComparingTo("0.25");
         assertThat(tarifa.toString()).contains("COLOR");
     }
 
@@ -43,15 +43,15 @@ class TarifaTest {
 
     @Test
     void dadoTipoNulo_cuandoSeCreaTarifa_entoncesFalla() {
-        assertThatThrownBy(() -> new Tarifa(null, new BigDecimal("100")))
+        assertThatThrownBy(() -> new Tarifa(null, new BigDecimal("0.10")))
                 .isInstanceOf(TarifaInvalidaException.class);
     }
 
     @Test
     void dadasDosTarifasEquivalentes_cuandoSeComparan_entoncesSonIguales() {
-        Tarifa a = new Tarifa(TipoImpresion.COLOR, new BigDecimal("500.00"));
-        Tarifa b = new Tarifa(TipoImpresion.COLOR, new BigDecimal("500.0"));
-        Tarifa distinta = new Tarifa(TipoImpresion.BLANCO_NEGRO, new BigDecimal("100"));
+        Tarifa a = new Tarifa(TipoImpresion.COLOR, new BigDecimal("0.25"));
+        Tarifa b = new Tarifa(TipoImpresion.COLOR, new BigDecimal("0.250"));
+        Tarifa distinta = new Tarifa(TipoImpresion.BLANCO_NEGRO, new BigDecimal("0.10"));
 
         assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
         assertThat(a).isNotEqualTo(distinta);
